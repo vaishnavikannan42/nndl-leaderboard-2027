@@ -1,6 +1,8 @@
 # NNDL Competition Leaderboard
 
-Leaderboard site for COMS 4995 Neural Networks and Deep Learning (Columbia). Students sign in with a Columbia or Barnard Google account and upload a predictions CSV. A grader scores it against hidden test labels, and the scores appear on the leaderboard.
+Leaderboard site for COMS 4995 Neural Networks and Deep Learning (Columbia). Students sign in with a Columbia or Barnard Google account and upload a predictions CSV. A grader scores it against hidden test labels.
+
+**Scores are hidden from students.** A student only sees "Received ✓" or "Rejected: reason" for each file. The leaderboard, with every score and who submitted it, is visible only to accounts on the staff list.
 
 Based on the Spring 2025 version by Akshay Manglik (github.com/AkshayM21/nndl-competition-leaderboard). This version runs entirely on **free tiers**: Firebase's Spark plan plus GitHub Actions, with no card on file.
 
@@ -12,16 +14,18 @@ student's browser ──CSV──▶ Realtime Database: pending/<uid>/<id>
 GitHub Actions (every ~5–15 min) ──┤ grader/grade_pending.py
    reads hidden/test_labels        │ scores it with grader/grading.py
                                    ▼
-          submissions/<id>  (public leaderboard)
-          status/<uid>/<id> (result only that student sees; includes rejection reasons)
+          submissions/<id>  (scores; staff only)
+          status/<uid>/<id> ("Received" or the rejection reason; only that student)
 ```
 
 | Database path | Who can read | Who can write |
 |---|---|---|
-| `submissions` | signed-in Columbia/Barnard students | grader only |
+| `submissions` (scores) | staff only | grader only |
 | `pending/<uid>` | that student | that student, new entries only, checked shape and size |
 | `status/<uid>` | that student | grader only |
-| `hidden/test_labels`, `hidden/submitters` | nobody (grader and console only) | grader and you (via `firebase` CLI) |
+| `hidden/submitters` (who sent each entry) | staff only | grader only |
+| `hidden/test_labels` | nobody (grader and console only) | you (via `firebase` CLI) |
+| `staff/<email>` | that person (so the site knows to show the leaderboard) | you (via `firebase` CLI or console) |
 
 The site is hosted on Firebase Hosting at `https://nndl-leaderboard-2027.web.app`.
 
@@ -94,6 +98,11 @@ scripts/check_submission.sh predictions.csv path/to/test_data.csv
 - A split with no test images shows **—**.
 
 ## Staff tasks
+- **Add a TA or professor as staff** (they can then see the leaderboard tab):
+  ```bash
+  scripts/add_staff.sh ta-uni@columbia.edu
+  ```
+  Or, in the console, add `staff/<their email with . replaced by ,>` = `true`. To remove someone, delete their entry.
 - **Who submitted what:** Firebase console → Realtime Database → `hidden/submitters/<id>` (matches `submissions/<id>`).
 - **Remove an entry:** delete `submissions/<id>` in the console.
 - **Close the competition:** set `"pending"` → `"$uid"` → `"$id"` → `.write` to `false` in `database.rules.json`, then run `firebase deploy --only database`.
@@ -111,6 +120,6 @@ scripts/check_submission.sh predictions.csv path/to/test_data.csv
 - **Config, not code:** the project ID, admin email, label IDs and allowed domains.
 - **Novel-class IDs default to 3 / 89.** The 2025 code used 3 / 87, which counts a regular subclass as unseen in the current labels.
 - **Fairer scoring:** submissions are matched by image name and checked for row count. Before, a short file was silently scored on fewer rows.
-- **Students see their own results**, including why a file was rejected.
+- **Scores are staff-only.** Students see only whether each file was received, or why it was rejected.
 - **Security fixes:** students could previously write scores straight into the database, and could claim the admin email. Student emails are no longer shown publicly.
 - **Display fix:** times are shown in New York time. The old code used Anchorage time but labelled it ET.
