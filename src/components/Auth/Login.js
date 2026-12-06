@@ -47,7 +47,7 @@ const Login = () => {
         </Typography>
         
         <Typography variant="body1" sx={{ mb: 4, textAlign: 'center' }}>
-          Please sign in with your Columbia University or Barnard College email address to access the leaderboard.
+          Please sign in with your Columbia University or Barnard College email address to submit your model.
         </Typography>
         
         <Box sx={{ width: '100%', maxWidth: 300 }}>

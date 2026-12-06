@@ -21,9 +21,10 @@ const ALLOWED_DOMAINS = ['@columbia.edu', '@barnard.edu'];
 
 // Database layout (see database.rules.json):
 //   pending/<uid>/<id>   a student's submitted CSV, waiting for the grader
-//   status/<uid>/<id>    the grader's verdict, readable only by that student
-//   submissions/<id>     scored entries shown on the leaderboard
-//   hidden/...           test labels and submitter emails; nobody can read these
+//   status/<uid>/<id>    "received" or "rejected: reason", readable only by that student
+//   submissions/<id>     scored entries (staff only)
+//   hidden/submitters    who sent each entry (staff only); hidden/test_labels (nobody)
+//   staff/<email, dots as commas>  true for course staff
 
 export const signInWithGoogle = async () => {
   const { user } = await signInWithPopup(auth, provider);
@@ -64,10 +65,27 @@ export const watchMyResults = (uid, callback) =>
 export const watchMyPending = (uid, callback) =>
   onValue(ref(database, `pending/${uid}`), (snap) => callback(Object.keys(snap.val() || {}).length));
 
+const staffKey = (email) => email.toLowerCase().replace(/\./g, ',');
+
+// True if this account is on the staff list. Students get false (the read is refused).
+export const checkIsStaff = async (email) => {
+  try {
+    const snap = await get(ref(database, `staff/${staffKey(email)}`));
+    return snap.val() === true;
+  } catch {
+    return false;
+  }
+};
+
+// Staff only: every scored submission, with the submitter's email.
 export const getLeaderboardData = async () => {
-  const snapshot = await get(ref(database, 'submissions'));
-  return Object.entries(snapshot.val() || {})
-    .map(([id, value]) => ({ id, ...value }))
+  const [subs, who] = await Promise.all([
+    get(ref(database, 'submissions')),
+    get(ref(database, 'hidden/submitters')),
+  ]);
+  const emails = who.val() || {};
+  return Object.entries(subs.val() || {})
+    .map(([id, value]) => ({ id, email: emails[id]?.email || '', ...value }))
     .sort((a, b) => (b.metrics?.superAccuracy || 0) - (a.metrics?.superAccuracy || 0));
 };
 

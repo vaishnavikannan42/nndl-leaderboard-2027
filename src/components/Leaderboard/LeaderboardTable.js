@@ -17,7 +17,6 @@ import { getLeaderboardData } from '../../services/firebase';
 
 // Format date to a readable format
 const formatDate = (dateString) => {
-  console.log(dateString)
   const options = { 
     year: 'numeric', 
     month: 'short', 
@@ -116,7 +115,7 @@ const LeaderboardTable = () => {
   if (submissions.length === 0) {
     return (
       <Box sx={{ mt: 4, textAlign: 'center' }}>
-        <Typography>No submissions yet. Be the first to submit your model!</Typography>
+        <Typography>No submissions yet.</Typography>
       </Box>
     );
   }
@@ -145,6 +144,7 @@ const LeaderboardTable = () => {
                 Model Name
               </TableSortLabel>
             </TableCell>
+            <TableCell>Submitted by</TableCell>
             <TableCell>Description</TableCell>
             <TableCell>
               <TableSortLabel
@@ -239,6 +239,7 @@ const LeaderboardTable = () => {
                 {row.teamName}
               </TableCell>
               <TableCell>{row.modelName}</TableCell>
+              <TableCell>{row.email}</TableCell>
               <TableCell>
                 <Tooltip title={row.description} placement="top-start">
                   <Typography 

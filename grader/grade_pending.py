@@ -12,9 +12,10 @@ Optional:
 Database layout:
   hidden/test_labels        the test-labels CSV, as one string (nobody else can read it)
   pending/<uid>/<id>        a student's upload, waiting
-  status/<uid>/<id>         result shown only to that student
-  submissions/<id>          public leaderboard entry
-  hidden/submitters/<id>    who sent each leaderboard entry (for staff)
+  status/<uid>/<id>         "received" or "rejected: reason", shown only to that student (no scores)
+  submissions/<id>          leaderboard entry with scores (staff only)
+  hidden/submitters/<id>    who sent each leaderboard entry (staff only)
+  staff/<email with . as ,> staff who may see scores
 """
 import io
 import json
@@ -77,7 +78,7 @@ def grade_all(pending, status, truth, cfg, now_ms):
                 result.update(state='rejected', error=error)
             else:
                 metrics = evaluate_predictions(preds, gt, cfg['novel_superclass'], cfg['novel_subclass'])
-                result.update(state='graded', metrics=metrics)
+                result.update(state='graded')
                 recent.append(submitted_at)
                 updates[f'submissions/{sid}'] = {
                     'teamName': rec.get('teamName', ''),

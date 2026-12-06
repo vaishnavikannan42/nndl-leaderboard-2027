@@ -22,8 +22,6 @@ import { useAuth } from '../../contexts/AuthContext';
 const MAX_BYTES = 900 * 1024;
 const REQUIRED_COLUMNS = ['superclass_index', 'subclass_index'];
 
-const pct = (v) => (v === null || v === undefined ? '—' : `${(v * 100).toFixed(2)}%`);
-
 // Quick checks so obvious mistakes are caught before upload. The grader
 // does the full check (row count, image names) against the hidden labels.
 const checkCsv = (text) => {
@@ -125,7 +123,7 @@ const SubmissionForm = () => {
       </Typography>
       <Typography variant="body2" color="text.secondary" align="center">
         Upload a CSV with columns <code>image,superclass_index,subclass_index</code>, one row per
-        test image. Submissions are graded every few minutes; your results appear below.
+        test image. Each file is checked within a few minutes; the status appears below. Scores are not shown during the competition.
       </Typography>
 
       <Box component="form" onSubmit={handleSubmit} noValidate sx={{ mt: 3 }}>
@@ -210,13 +208,13 @@ const SubmissionForm = () => {
         </Typography>
         {pendingCount > 0 && (
           <Alert severity="info" sx={{ mb: 2 }}>
-            {pendingCount} submission{pendingCount > 1 ? 's' : ''} waiting to be graded. This usually takes 5–15 minutes;
+            {pendingCount} submission{pendingCount > 1 ? 's' : ''} waiting to be checked. This usually takes 5–15 minutes;
             this page updates on its own.
           </Alert>
         )}
         {results.length === 0 && pendingCount === 0 && (
           <Typography variant="body2" color="text.secondary">
-            Nothing graded yet.
+            No submissions yet.
           </Typography>
         )}
         {results.length > 0 && (
@@ -225,9 +223,7 @@ const SubmissionForm = () => {
               <TableRow>
                 <TableCell>Submitted</TableCell>
                 <TableCell>Team / model</TableCell>
-                <TableCell>Result</TableCell>
-                <TableCell align="right">Superclass</TableCell>
-                <TableCell align="right">Subclass</TableCell>
+                <TableCell>Status</TableCell>
               </TableRow>
             </TableHead>
             <TableBody>
@@ -237,9 +233,9 @@ const SubmissionForm = () => {
                   <TableCell>
                     {r.teamName} / {r.modelName}
                   </TableCell>
-                  <TableCell>{r.state === 'graded' ? 'On the leaderboard' : `Rejected: ${r.error}`}</TableCell>
-                  <TableCell align="right">{pct(r.metrics?.superAccuracy)}</TableCell>
-                  <TableCell align="right">{pct(r.metrics?.subAccuracy)}</TableCell>
+                  <TableCell sx={{ color: r.state === 'graded' ? 'success.main' : 'error.main' }}>
+                    {r.state === 'graded' ? 'Received ✓' : `Rejected: ${r.error}`}
+                  </TableCell>
                 </TableRow>
               ))}
             </TableBody>
@@ -249,7 +245,7 @@ const SubmissionForm = () => {
 
       <Snackbar open={success} autoHideDuration={8000} onClose={() => setSuccess(false)}>
         <Alert onClose={() => setSuccess(false)} severity="success" sx={{ width: '100%' }}>
-          Submitted! Your score will appear under "Your submissions" within about 15 minutes.
+          Submitted! Its status will appear under "Your submissions" within about 15 minutes.
         </Alert>
       </Snackbar>
     </Paper>
