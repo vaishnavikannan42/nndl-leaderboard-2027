@@ -1,0 +1,37 @@
+name: Grade submissions
+
+# Scores waiting leaderboard submissions. GitHub runs scheduled jobs every
+# 5 minutes at best (often 10-15 at busy times). Run it by hand from the
+# Actions tab with "Run workflow".
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+
+# Never grade the same submission twice.
+concurrency:
+  group: grader
+  cancel-in-progress: false
+
+jobs:
+  grade:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: grader/requirements.txt
+      - run: pip install -r grader/requirements.txt
+      - name: Grade
+        working-directory: grader
+        run: python grade_pending.py
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          DATABASE_URL: ${{ vars.DATABASE_URL }}
+          ADMIN_EMAIL: ${{ vars.ADMIN_EMAIL }}
+          NOVEL_SUPERCLASS: ${{ vars.NOVEL_SUPERCLASS }}
+          NOVEL_SUBCLASS: ${{ vars.NOVEL_SUBCLASS }}
+          MAX_PER_DAY: ${{ vars.MAX_PER_DAY }}

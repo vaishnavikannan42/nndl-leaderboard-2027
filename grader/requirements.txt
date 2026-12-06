@@ -1,0 +1,2 @@
+firebase-admin>=6.5,<7
+pandas>=2.0,<3

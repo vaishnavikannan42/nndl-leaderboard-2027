@@ -1,0 +1,116 @@
+# NNDL Competition Leaderboard
+
+Leaderboard site for COMS 4995 Neural Networks and Deep Learning (Columbia). Students sign in with a Columbia or Barnard Google account and upload a predictions CSV. A grader scores it against hidden test labels, and the scores appear on the leaderboard.
+
+Based on the Spring 2025 version by Akshay Manglik (github.com/AkshayM21/nndl-competition-leaderboard). This version runs entirely on **free tiers**: Firebase's Spark plan plus GitHub Actions, with no card on file.
+
+## How it works
+
+```
+student's browser ──CSV──▶ Realtime Database: pending/<uid>/<id>
+                                   │
+GitHub Actions (every ~5–15 min) ──┤ grader/grade_pending.py
+   reads hidden/test_labels        │ scores it with grader/grading.py
+                                   ▼
+          submissions/<id>  (public leaderboard)
+          status/<uid>/<id> (result only that student sees; includes rejection reasons)
+```
+
+| Database path | Who can read | Who can write |
+|---|---|---|
+| `submissions` | signed-in Columbia/Barnard students | grader only |
+| `pending/<uid>` | that student | that student, new entries only, checked shape and size |
+| `status/<uid>` | that student | grader only |
+| `hidden/test_labels`, `hidden/submitters` | nobody (grader and console only) | grader and you (via `firebase` CLI) |
+
+The site is hosted on Firebase Hosting at `https://nndl-leaderboard-2027.web.app`.
+
+## Setup
+
+Done already for `nndl-leaderboard-2027`:
+- Firebase project created, with Google sign-in on and the Realtime Database created.
+- `.env` filled in.
+
+To redo this for another project, see "Starting from scratch" below.
+
+### 1. Deploy the site and rules (from this folder)
+```bash
+npm ci
+npm run build
+firebase deploy --only hosting,database
+```
+
+### 2. Upload the hidden labels
+```bash
+scripts/upload_labels.sh path/to/test_data.csv
+```
+They're stored at `hidden/test_labels`, which no student can read. Never commit the file; `.gitignore` excludes it.
+
+### 3. Give the grader a key
+In the Firebase console, go to **⚙️ Project settings → Service accounts → Generate new private key**. This downloads a JSON file. Keep it secret, and delete the local copy once it's in GitHub.
+
+### 4. Put the code on GitHub
+Create a repo and push this folder.
+This repo is **public**, so Actions minutes are unlimited. The code holds no secrets: the labels live in Firebase, and the key in GitHub secrets. If it's ever made private, it gets only 2,000 free minutes a month, so change the schedule in `.github/workflows/grade.yml` to every 30 minutes.
+
+In the repo, go to **Settings → Secrets and variables → Actions**:
+
+| Kind | Name | Value |
+|---|---|---|
+| Secret | `FIREBASE_SERVICE_ACCOUNT` | the whole JSON key file from step 3 |
+| Variable | `DATABASE_URL` | `https://nndl-leaderboard-2027-default-rtdb.firebaseio.com` |
+| Variable | `ADMIN_EMAIL` | your Columbia email |
+| Variable | `NOVEL_SUPERCLASS` | `3` (check the handout) |
+| Variable | `NOVEL_SUBCLASS` | `89` (check the handout) |
+| Variable | `MAX_PER_DAY` | optional cap on graded submissions per student per day, e.g. `5` |
+
+Then go to **Actions → Grade submissions → Run workflow** to check it works ("Nothing to grade." is a success).
+
+**GitHub turns off scheduled jobs in public repos after 60 days without commits.** If grading stops mid-semester, push any small change or click "Enable workflow" in the Actions tab.
+
+### 5. Post a baseline
+Sign in with `ADMIN_EMAIL` and submit as team **Baseline**. Nobody else can use that name.
+
+## Submission format
+```
+image,superclass_index,subclass_index
+0.jpg,1,78
+1.jpg,1,89
+...
+```
+- Rows are matched by `image`, so order doesn't matter. Without an `image` column, rows must be in test-set order.
+- The file must be under 900 KB.
+- Wrong row counts, missing images and blank values are rejected. The student sees why under "Your submissions".
+
+To score a file locally exactly as the grader will:
+```bash
+scripts/check_submission.sh predictions.csv path/to/test_data.csv
+```
+
+## Scores
+- **Superclass / subclass accuracy**: over all test images.
+- **Seen / unseen superclass**: split by whether the true superclass is `NOVEL_SUPERCLASS`.
+- **Seen / unseen subclass**: "unseen" means the true subclass is `NOVEL_SUBCLASS`, or the image is in the novel superclass.
+- A split with no test images shows **—**.
+
+## Staff tasks
+- **Who submitted what:** Firebase console → Realtime Database → `hidden/submitters/<id>` (matches `submissions/<id>`).
+- **Remove an entry:** delete `submissions/<id>` in the console.
+- **Close the competition:** set `"pending"` → `"$uid"` → `"$id"` → `.write` to `false` in `database.rules.json`, then run `firebase deploy --only database`.
+
+## Starting from scratch (another project)
+1. Create a Firebase project, keeping the free Spark plan.
+2. Turn on **Authentication → Google**.
+3. Create a **Realtime Database** in locked mode.
+4. Add a **Web app** and copy its config into `.env` (see `.env.template`).
+5. Run `firebase use --add`.
+6. Continue from step 1 above.
+
+## Changes from the 2025 version
+- **No paid services.** The grader runs in GitHub Actions instead of Cloud Functions, and uploads go to the database instead of Storage.
+- **Config, not code:** the project ID, admin email, label IDs and allowed domains.
+- **Novel-class IDs default to 3 / 89.** The 2025 code used 3 / 87, which counts a regular subclass as unseen in the current labels.
+- **Fairer scoring:** submissions are matched by image name and checked for row count. Before, a short file was silently scored on fewer rows.
+- **Students see their own results**, including why a file was rejected.
+- **Security fixes:** students could previously write scores straight into the database, and could claim the admin email. Student emails are no longer shown publicly.
+- **Display fix:** times are shown in New York time. The old code used Anchorage time but labelled it ET.

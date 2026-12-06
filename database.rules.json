@@ -1,0 +1,55 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "submissions": {
+      ".read": "auth != null && auth.token.email_verified == true && (auth.token.email.endsWith('@columbia.edu') || auth.token.email.endsWith('@barnard.edu'))",
+      ".indexOn": [
+        "metrics/superAccuracy",
+        "metrics/seenSuperAccuracy",
+        "metrics/unseenSuperAccuracy",
+        "metrics/subAccuracy",
+        "metrics/seenSubAccuracy",
+        "metrics/unseenSubAccuracy",
+        "teamName",
+        "modelName",
+        "submissionTime"
+      ]
+    },
+    "pending": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        "$id": {
+          ".write": "auth.uid === $uid && auth != null && auth.token.email_verified == true && (auth.token.email.endsWith('@columbia.edu') || auth.token.email.endsWith('@barnard.edu')) && !data.exists() && newData.exists()",
+          ".validate": "newData.hasChildren(['teamName', 'modelName', 'description', 'email', 'csv', 'submittedAt'])",
+          "teamName": {
+            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 60"
+          },
+          "modelName": {
+            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 80"
+          },
+          "description": {
+            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 1000"
+          },
+          "email": {
+            ".validate": "newData.val() === auth.token.email"
+          },
+          "csv": {
+            ".validate": "newData.isString() && newData.val().length >= 10 && newData.val().length <= 1000000"
+          },
+          "submittedAt": {
+            ".validate": "newData.val() === now"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      }
+    },
+    "status": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid"
+      }
+    }
+  }
+}
