@@ -3,7 +3,7 @@
     ".read": false,
     ".write": false,
     "submissions": {
-      ".read": "auth != null && auth.token.email_verified == true && root.child('staff').child(auth.token.email.toLowerCase().replace('.', ',')).val() == true",
+      ".read": "auth != null && auth.token.email_verified == true && (auth.token.email.endsWith('@columbia.edu') || auth.token.email.endsWith('@barnard.edu'))",
       ".indexOn": [
         "metrics/superAccuracy",
         "metrics/seenSuperAccuracy",

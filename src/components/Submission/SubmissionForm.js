@@ -123,7 +123,7 @@ const SubmissionForm = () => {
       </Typography>
       <Typography variant="body2" color="text.secondary" align="center">
         Upload a CSV with columns <code>image,superclass_index,subclass_index</code>, one row per
-        test image. Each file is checked within a few minutes; the status appears below. Scores are not shown during the competition.
+        test image. Each file is graded within a few minutes; the status appears below and scores go on the Leaderboard tab. Each team gets 5 graded submissions in total, so use the same team name every time.
       </Typography>
 
       <Box component="form" onSubmit={handleSubmit} noValidate sx={{ mt: 3 }}>
@@ -234,7 +234,7 @@ const SubmissionForm = () => {
                     {r.teamName} / {r.modelName}
                   </TableCell>
                   <TableCell sx={{ color: r.state === 'graded' ? 'success.main' : 'error.main' }}>
-                    {r.state === 'graded' ? 'Received ✓' : `Rejected: ${r.error}`}
+                    {r.state === 'graded' ? 'Graded ✓ (see Leaderboard)' : `Rejected: ${r.error}`}
                   </TableCell>
                 </TableRow>
               ))}

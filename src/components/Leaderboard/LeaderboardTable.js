@@ -14,6 +14,7 @@ import {
   TableSortLabel
 } from '@mui/material';
 import { getLeaderboardData } from '../../services/firebase';
+import { useAuth } from '../../contexts/AuthContext';
 
 // Format date to a readable format
 const formatDate = (dateString) => {
@@ -36,6 +37,7 @@ const formatPercent = (value) => {
 };
 
 const LeaderboardTable = () => {
+  const { isStaff } = useAuth();
   const [submissions, setSubmissions] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -47,7 +49,7 @@ const LeaderboardTable = () => {
     const fetchData = async () => {
       try {
         setLoading(true);
-        const data = await getLeaderboardData();
+        const data = await getLeaderboardData(isStaff);
         setSubmissions(data);
       } catch (error) {
         console.error("Error fetching leaderboard data:", error);
@@ -64,7 +66,7 @@ const LeaderboardTable = () => {
     
     // Clean up interval on component unmount
     return () => clearInterval(intervalId);
-  }, []);
+  }, [isStaff]);
 
   // Handle sorting
   const handleRequestSort = (property) => {
@@ -144,7 +146,7 @@ const LeaderboardTable = () => {
                 Model Name
               </TableSortLabel>
             </TableCell>
-            <TableCell>Submitted by</TableCell>
+            {isStaff && <TableCell>Submitted by (staff only)</TableCell>}
             <TableCell>Description</TableCell>
             <TableCell>
               <TableSortLabel
@@ -239,7 +241,7 @@ const LeaderboardTable = () => {
                 {row.teamName}
               </TableCell>
               <TableCell>{row.modelName}</TableCell>
-              <TableCell>{row.email}</TableCell>
+              {isStaff && <TableCell>{row.email}</TableCell>}
               <TableCell>
                 <Tooltip title={row.description} placement="top-start">
                   <Typography 

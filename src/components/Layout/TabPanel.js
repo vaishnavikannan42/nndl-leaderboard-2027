@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import { Box, Tabs, Tab } from '@mui/material';
 import SubmissionForm from '../Submission/SubmissionForm';
 import LeaderboardTable from '../Leaderboard/LeaderboardTable';
-import { useAuth } from '../../contexts/AuthContext';
 
 // TabPanel component to handle tab content
 function TabPanel(props) {
@@ -27,7 +26,6 @@ function TabPanel(props) {
 
 // Main TabContainer component
 const TabContainer = () => {
-  const { isStaff } = useAuth();
   const [value, setValue] = useState(0);
 
   const handleChange = (event, newValue) => {
@@ -44,7 +42,7 @@ const TabContainer = () => {
           centered
         >
           <Tab label="Submit Model" id="tab-0" aria-controls="tabpanel-0" />
-          {isStaff && <Tab label="Leaderboard (staff only)" id="tab-1" aria-controls="tabpanel-1" />}
+          <Tab label="Leaderboard" id="tab-1" aria-controls="tabpanel-1" />
         </Tabs>
       </Box>
       
@@ -52,11 +50,9 @@ const TabContainer = () => {
         <SubmissionForm />
       </TabPanel>
       
-      {isStaff && (
-        <TabPanel value={value} index={1}>
-          <LeaderboardTable />
-        </TabPanel>
-      )}
+      <TabPanel value={value} index={1}>
+        <LeaderboardTable />
+      </TabPanel>
     </Box>
   );
 };

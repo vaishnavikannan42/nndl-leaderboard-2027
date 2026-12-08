@@ -2,7 +2,7 @@
 
 Leaderboard site for COMS 4995 Neural Networks and Deep Learning (Columbia). Students sign in with a Columbia or Barnard Google account and upload a predictions CSV. A grader scores it against hidden test labels.
 
-**Scores are hidden from students.** A student only sees "Received ✓" or "Rejected: reason" for each file. The leaderboard, with every score and who submitted it, is visible only to accounts on the staff list.
+**The ranking is public to the class.** Any signed-in Columbia/Barnard account sees the Leaderboard tab (team, model, description, scores). Who submitted each entry (email) is visible only to accounts on the staff list. Each team gets 5 graded submissions in total (`MAX_PER_TEAM`).
 
 Based on the Spring 2025 version by Akshay Manglik (github.com/AkshayM21/nndl-competition-leaderboard). This version runs entirely on **free tiers**: Firebase's Spark plan plus GitHub Actions, with no card on file.
 
@@ -14,13 +14,13 @@ student's browser ──CSV──▶ Realtime Database: pending/<uid>/<id>
 GitHub Actions (every ~5–15 min) ──┤ grader/grade_pending.py
    reads hidden/test_labels        │ scores it with grader/grading.py
                                    ▼
-          submissions/<id>  (scores; staff only)
+          submissions/<id>  (scores; any signed-in Columbia/Barnard user)
           status/<uid>/<id> ("Received" or the rejection reason; only that student)
 ```
 
 | Database path | Who can read | Who can write |
 |---|---|---|
-| `submissions` (scores) | staff only | grader only |
+| `submissions` (scores) | signed-in Columbia/Barnard users | grader only |
 | `pending/<uid>` | that student | that student, new entries only, checked shape and size |
 | `status/<uid>` | that student | grader only |
 | `hidden/submitters` (who sent each entry) | staff only | grader only |
@@ -67,6 +67,7 @@ In the repo, go to **Settings → Secrets and variables → Actions**:
 | Variable | `NOVEL_SUPERCLASS` | `3` (check the handout) |
 | Variable | `NOVEL_SUBCLASS` | `89` (check the handout) |
 | Variable | `MAX_PER_DAY` | optional cap on graded submissions per student per day, e.g. `5` |
+| Variable | `MAX_PER_TEAM` | graded submissions per team for the whole competition (default `5`; `0` = no limit). Team names match ignoring case and spaces |
 
 Then go to **Actions → Grade submissions → Run workflow** to check it works ("Nothing to grade." is a success).
 
@@ -120,6 +121,6 @@ scripts/check_submission.sh predictions.csv path/to/test_data.csv
 - **Config, not code:** the project ID, admin email, label IDs and allowed domains.
 - **Novel-class IDs default to 3 / 89.** The 2025 code used 3 / 87, which counts a regular subclass as unseen in the current labels.
 - **Fairer scoring:** submissions are matched by image name and checked for row count. Before, a short file was silently scored on fewer rows.
-- **Scores are staff-only.** Students see only whether each file was received, or why it was rejected.
+- **5 graded submissions per team.** The ranking is visible to the class; submitter emails are staff-only.
 - **Security fixes:** students could previously write scores straight into the database, and could claim the admin email. Student emails are no longer shown publicly.
 - **Display fix:** times are shown in New York time. The old code used Anchorage time but labelled it ET.

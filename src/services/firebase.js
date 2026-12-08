@@ -77,13 +77,13 @@ export const checkIsStaff = async (email) => {
   }
 };
 
-// Staff only: every scored submission, with the submitter's email.
-export const getLeaderboardData = async () => {
+// Every scored submission. Staff also get the submitter's email (students can't read it).
+export const getLeaderboardData = async (withEmails = false) => {
   const [subs, who] = await Promise.all([
     get(ref(database, 'submissions')),
-    get(ref(database, 'hidden/submitters')),
+    withEmails ? get(ref(database, 'hidden/submitters')) : null,
   ]);
-  const emails = who.val() || {};
+  const emails = who?.val() || {};
   return Object.entries(subs.val() || {})
     .map(([id, value]) => ({ id, email: emails[id]?.email || '', ...value }))
     .sort((a, b) => (b.metrics?.superAccuracy || 0) - (a.metrics?.superAccuracy || 0));
