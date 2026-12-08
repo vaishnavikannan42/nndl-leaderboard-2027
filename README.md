@@ -76,6 +76,14 @@ Then go to **Actions → Grade submissions → Run workflow** to check it works 
 ### 5. Post a baseline
 Sign in with `ADMIN_EMAIL` and submit as team **Baseline**. Nobody else can use that name.
 
+### Reliable 5-minute grading
+
+GitHub's own `*/5` schedule is best-effort and in practice ran about twice a day. So a Google Apps Script time-driven trigger (`timer/Code.js`, project "NNDL leaderboard grader timer" in vk2580's Google account) asks GitHub to start `grade.yml` every 5 minutes. GitHub's schedule stays as a backup.
+
+- It needs a fine-grained GitHub token (only this repo, Actions: read and write) saved as the script property `GITHUB_TOKEN` in the Apps Script project settings. Never commit the token.
+- To set up again: `cd timer && clasp push`, then in the editor select `setup` and click Run. To turn it off, run `stop`.
+- If grading stops, check the token hasn't expired (renew it on GitHub and paste the new one into the script property), then look at the project's Executions page.
+
 ## Submission format
 ```
 image,superclass_index,subclass_index
