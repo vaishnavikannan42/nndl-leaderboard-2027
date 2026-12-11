@@ -6,7 +6,7 @@ Run by .github/workflows/grade.yml every few minutes. Needs:
 Optional:
   ADMIN_EMAIL               the only account that may submit as "Baseline"
   NOVEL_SUPERCLASS          default 3
-  NOVEL_SUBCLASS            default 89
+  NOVEL_SUBCLASS            default 87
   MAX_PER_DAY               graded submissions allowed per student per 24h (0 = no limit)
   MAX_PER_TEAM              graded submissions allowed per team, all competition (default 5, 0 = no limit)
 
@@ -35,7 +35,7 @@ def load_config(env=os.environ):
     return {
         'admin_email': env.get('ADMIN_EMAIL', '').strip().lower(),
         'novel_superclass': int(env.get('NOVEL_SUPERCLASS') or 3),
-        'novel_subclass': int(env.get('NOVEL_SUBCLASS') or 89),
+        'novel_subclass': int(env.get('NOVEL_SUBCLASS') or 87),
         'max_per_day': int(env.get('MAX_PER_DAY') or 0),
         'max_per_team': int(env.get('MAX_PER_TEAM') or 5),
     }

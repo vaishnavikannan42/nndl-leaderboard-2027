@@ -89,5 +89,5 @@ if __name__ == '__main__':
         preds,
         list(zip(truth['superclass_index'], truth['subclass_index'])),
         novel_superclass=int(os.environ.get('NOVEL_SUPERCLASS', '3')),
-        novel_subclass=int(os.environ.get('NOVEL_SUBCLASS', '89')),
+        novel_subclass=int(os.environ.get('NOVEL_SUBCLASS', '87')),
     ), indent=2))

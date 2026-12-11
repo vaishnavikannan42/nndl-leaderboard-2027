@@ -8,5 +8,5 @@ head -1 "$csv" | grep -q 'superclass_index' || { echo "That doesn't look like th
 tmp="$(mktemp)"; trap 'rm -f "$tmp"' EXIT
 python3 -I -c 'import json,sys; print(json.dumps(open(sys.argv[1]).read()))' "$csv" > "$tmp"
 cd "$(dirname "$0")/.."
-firebase database:set /hidden/test_labels "$tmp" --force
+firebase database:set /hidden/test_labels "$tmp" --force --project nndl-leaderboard-2027
 python3 -I -c 'import sys,csv; print("Uploaded", sum(1 for _ in csv.reader(open(sys.argv[1]))) - 1, "labels.")' "$csv"

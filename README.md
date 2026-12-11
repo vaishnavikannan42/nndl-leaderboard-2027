@@ -65,7 +65,7 @@ In the repo, go to **Settings → Secrets and variables → Actions**:
 | Variable | `DATABASE_URL` | `https://nndl-leaderboard-2027-default-rtdb.firebaseio.com` |
 | Variable | `ADMIN_EMAIL` | your Columbia email |
 | Variable | `NOVEL_SUPERCLASS` | `3` (check the handout) |
-| Variable | `NOVEL_SUBCLASS` | `89` (check the handout) |
+| Variable | `NOVEL_SUBCLASS` | `87` ("novel" in subclass_mapping.csv) |
 | Variable | `MAX_PER_DAY` | optional cap on graded submissions per student per day, e.g. `5` |
 | Variable | `MAX_PER_TEAM` | graded submissions per team for the whole competition (default `5`; `0` = no limit). Team names match ignoring case and spaces |
 
@@ -88,7 +88,7 @@ GitHub's own `*/5` schedule is best-effort and in practice ran about twice a day
 ```
 image,superclass_index,subclass_index
 0.jpg,1,78
-1.jpg,1,89
+1.jpg,1,87
 ...
 ```
 - Rows are matched by `image`, so order doesn't matter. Without an `image` column, rows must be in test-set order.
@@ -127,7 +127,7 @@ scripts/check_submission.sh predictions.csv path/to/test_data.csv
 ## Changes from the 2025 version
 - **No paid services.** The grader runs in GitHub Actions instead of Cloud Functions, and uploads go to the database instead of Storage.
 - **Config, not code:** the project ID, admin email, label IDs and allowed domains.
-- **Novel-class IDs default to 3 / 89.** The 2025 code used 3 / 87, which counts a regular subclass as unseen in the current labels.
+- **Novel-class IDs are 3 / 87**, matching `superclass_mapping.csv` and `subclass_mapping.csv`. The test labels are the 11,180-row file for the April 2025 `test_images.zip` (a 9,127-row older file does not match).
 - **Fairer scoring:** submissions are matched by image name and checked for row count. Before, a short file was silently scored on fewer rows.
 - **5 graded submissions per team.** The ranking is visible to the class; submitter emails are staff-only.
 - **Security fixes:** students could previously write scores straight into the database, and could claim the admin email. Student emails are no longer shown publicly.
