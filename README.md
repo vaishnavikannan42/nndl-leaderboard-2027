@@ -2,7 +2,7 @@
 
 Leaderboard site for COMS 4995 Neural Networks and Deep Learning (Columbia). Students sign in with a Columbia or Barnard Google account and upload a predictions CSV. A grader scores it against hidden test labels.
 
-**The ranking is public to the class.** Any signed-in Columbia/Barnard account sees the Leaderboard tab (team, model, description, scores). Who submitted each entry (email) is visible only to accounts on the staff list. Each team gets 5 graded submissions in total (`MAX_PER_TEAM`).
+**The ranking is public to the class.** Any signed-in Columbia/Barnard account sees the Leaderboard tab (team, model, description, scores). Who submitted each entry (email) is visible only to accounts on the staff list. Each team gets 10 graded submissions in total (`MAX_PER_TEAM`, set to 10 on Dec 14).
 
 Based on the Spring 2025 version by Akshay Manglik (github.com/AkshayM21/nndl-competition-leaderboard). This version runs entirely on **free tiers**: Firebase's Spark plan plus GitHub Actions, with no card on file.
 
@@ -129,6 +129,6 @@ scripts/check_submission.sh predictions.csv path/to/test_data.csv
 - **Config, not code:** the project ID, admin email, label IDs and allowed domains.
 - **Novel-class IDs are 3 / 87**, matching `superclass_mapping.csv` and `subclass_mapping.csv`. The test labels are the 11,180-row file for the April 2025 `test_images.zip` (a 9,127-row older file does not match).
 - **Fairer scoring:** submissions are matched by image name and checked for row count. Before, a short file was silently scored on fewer rows.
-- **5 graded submissions per team.** The ranking is visible to the class; submitter emails are staff-only.
+- **10 graded submissions per team** (raised from 5 on Dec 14). The ranking is visible to the class; submitter emails are staff-only.
 - **Security fixes:** students could previously write scores straight into the database, and could claim the admin email. Student emails are no longer shown publicly.
 - **Display fix:** times are shown in New York time. The old code used Anchorage time but labelled it ET.

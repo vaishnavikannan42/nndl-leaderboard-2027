@@ -35,3 +35,4 @@ jobs:
           NOVEL_SUPERCLASS: ${{ vars.NOVEL_SUPERCLASS }}
           NOVEL_SUBCLASS: ${{ vars.NOVEL_SUBCLASS }}
           MAX_PER_DAY: ${{ vars.MAX_PER_DAY }}
+          MAX_PER_TEAM: ${{ vars.MAX_PER_TEAM }}
