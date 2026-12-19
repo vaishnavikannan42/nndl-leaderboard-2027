@@ -20,7 +20,7 @@
       "$uid": {
         ".read": "auth != null && auth.uid === $uid",
         "$id": {
-          ".write": "auth.uid === $uid && auth != null && auth.token.email_verified == true && (auth.token.email.endsWith('@columbia.edu') || auth.token.email.endsWith('@barnard.edu')) && !data.exists() && newData.exists()",
+          ".write": "now < 1797656400000 && auth.uid === $uid && auth != null && auth.token.email_verified == true && (auth.token.email.endsWith('@columbia.edu') || auth.token.email.endsWith('@barnard.edu')) && !data.exists() && newData.exists()",
           ".validate": "newData.hasChildren(['teamName', 'modelName', 'description', 'email', 'csv', 'submittedAt'])",
           "teamName": {
             ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 60"

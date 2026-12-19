@@ -19,6 +19,9 @@ import CloudUploadIcon from '@mui/icons-material/CloudUpload';
 import { submitPredictions, watchMyResults, watchMyPending } from '../../services/firebase';
 import { useAuth } from '../../contexts/AuthContext';
 
+// Midnight ET, Dec 19 2026. The database rules enforce the same cutoff.
+const CLOSES_AT = 1797656400000;
+
 const MAX_BYTES = 900 * 1024;
 const REQUIRED_COLUMNS = ['superclass_index', 'subclass_index'];
 
@@ -75,6 +78,11 @@ const SubmissionForm = () => {
   };
 
   const handleSubmit = async (event) => {
+    if (Date.now() >= CLOSES_AT) {
+      event.preventDefault();
+      setError('The leaderboard is closed. Submissions ended at 12:00am ET on Dec 19.');
+      return;
+    }
     event.preventDefault();
     if (!teamName.trim() || !modelName.trim() || !description.trim() || !file) {
       setError('Please fill out all fields and choose a CSV file');
@@ -122,6 +130,9 @@ const SubmissionForm = () => {
         Submit Your Model
       </Typography>
       <Typography variant="body2" color="text.secondary" align="center">
+        {Date.now() >= CLOSES_AT && (
+          <Alert severity="warning" sx={{ my: 2 }}>The leaderboard is closed. Submissions ended at 12:00am ET on Dec 19; scores already submitted stay on the Leaderboard tab.</Alert>
+        )}
         Upload a CSV with columns <code>image,superclass_index,subclass_index</code>, one row per
         test image. Each file is graded within a few minutes; the status appears below and scores go on the Leaderboard tab. Each team gets 10 graded submissions in total, so use the same team name every time.
       </Typography>

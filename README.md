@@ -114,7 +114,7 @@ scripts/check_submission.sh predictions.csv path/to/test_data.csv
   Or, in the console, add `staff/<their email with . replaced by ,>` = `true`. To remove someone, delete their entry.
 - **Who submitted what:** Firebase console → Realtime Database → `hidden/submitters/<id>` (matches `submissions/<id>`).
 - **Remove an entry:** delete `submissions/<id>` in the console.
-- **Close the competition:** set `"pending"` → `"$uid"` → `"$id"` → `.write` to `false` in `database.rules.json`, then run `firebase deploy --only database`.
+- **Close the competition:** the `pending` write rule in `database.rules.json` starts with `now < <ms timestamp>` (currently midnight ET, Dec 19 2026); change it and run `firebase deploy --only database`. Update `CLOSES_AT` in `SubmissionForm.js` to match so the site shows the closed notice.
 
 ## Starting from scratch (another project)
 1. Create a Firebase project, keeping the free Spark plan.
